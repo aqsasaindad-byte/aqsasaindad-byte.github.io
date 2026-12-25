@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aqsa | Portfolio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#12111f;color:#f4f1ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+section{min-height:100vh;padding:48px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{font-size:clamp(2rem,6vw,3.4rem)}
+h2{font-size:clamp(1.6rem,5vw,2.4rem);margin-bottom:8px}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:11px 24px;background:#ffb454;color:#22160a;font-weight:600;text-decoration:none;display:inline-block;margin:6px}
+.ghost{background:transparent;color:#f4f1ff;border:1px solid #6b67a0}
+#stage{width:min(330px,85vw);height:400px;display:flex;align-items:flex-end;justify-content:center;margin:12px 0}
+#stage video{width:100%;height:100%;object-fit:contain;border-radius:24px}
+#stage svg{width:100%;height:100%}
+#bubble{min-height:56px;max-width:460px;background:#23213a;border-radius:16px;padding:14px 20px;margin-bottom:10px}
+/* character animation */
+.part{transform-box:view-box;transition:transform .5s ease}
+#body{animation:breathe 3s ease-in-out infinite}
+#armL{transform-origin:112px 232px}
+#armR{transform-origin:208px 232px}
+#head{transform-origin:160px 190px}
+.wave #armR{animation:wave .7s ease-in-out infinite alternate}
+.wave #head{transform:rotate(6deg)}
+.open #armL{transform:rotate(55deg)}
+.open #armR{transform:rotate(-55deg)}
+.open #body{animation:sway 1.6s ease-in-out infinite}
+.point #armR{animation:point .9s ease-in-out infinite alternate}
+.point #head{animation:nod .9s ease-in-out infinite alternate}
+#eyes{transform-origin:160px 130px;animation:blink 4s infinite}
+.talking #mouth{animation:talk .28s ease-in-out infinite alternate}
+#mouth{transform-origin:160px 160px}
+@keyframes breathe{50%{transform:translateY(-5px)}}
+@keyframes sway{25%{transform:rotate(2deg)}75%{transform:rotate(-2deg)}}
+@keyframes wave{from{transform:rotate(-100deg)}to{transform:rotate(-132deg)}}
+@keyframes point{from{transform:rotate(20deg)}to{transform:rotate(5deg) translateY(10px)}}
+@keyframes nod{to{transform:translateY(5px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes talk{to{transform:scaleY(2.6)}}
+/* doors */
+#doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:32px 24px;width:min(900px,100%);margin-top:32px}
+.frame{background:none;border:0;border-radius:0;padding:0;margin:0;color:inherit;height:260px;position:relative;perspective:800px}
+.room{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#fff3c4,#ffb454 60%,#8a4b12);border:8px solid #4a3425;border-bottom:0;border-radius:90px 90px 0 0}
+.door{position:absolute;inset:8px 8px 0;border-radius:82px 82px 0 0;background:var(--c);transform-origin:left;transition:transform .8s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;box-shadow:inset 0 0 0 6px #0002}
+.door b{background:#12111fcc;border-radius:8px;padding:6px 10px;overflow-wrap:anywhere;max-width:100%}
+.door small{margin-top:8px;font-weight:600;color:#12111f}
+.door::after{content:"";position:absolute;right:14px;top:62%;width:13px;height:13px;border-radius:50%;background:#ffe08a;box-shadow:0 2px 4px #0008}
+.frame:hover .door,.frame:focus-visible .door{transform:rotateY(-25deg)}
+.frame.opened .door{transform:rotateY(-108deg)}
+/* file window */
+dialog{margin:auto;width:min(760px,94vw);height:80vh;border:1px solid #6b67a0;border-radius:18px;background:#1b1a2e;color:inherit;padding:0}
+dialog[open]{display:flex;flex-direction:column;animation:enter .35s ease}
+dialog::backdrop{background:#000b}
+@keyframes enter{from{transform:scale(.85);opacity:0}}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #35325a}
+header strong{flex:1;overflow-wrap:anywhere;text-align:left}
+header button,header .btn{padding:6px 14px;margin:0}
+#files{overflow:auto;padding:12px;flex:1;text-align:left}
+.row{display:block;width:100%;text-align:left;background:#23213a;color:inherit;border-radius:10px;margin:0 0 8px;font-weight:400}
+pre{font-size:13px;white-space:pre;overflow:auto}
+#files img{max-width:100%}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="intro">
+  <h1>Hi, I'm <span id="myName"></span></h1>
+  <div id="stage">
+    <svg id="avatar" viewBox="0 0 320 400" role="img" aria-label="Animated character introducing the profile">
+      <ellipse cx="160" cy="388" rx="95" ry="9" fill="#0006"/>
+      <g id="body" class="part">
+        <path d="M130 300L124 385h26l10-70 10 70h26l-6-85z" fill="#2f3b69"/>
+        <g id="head" class="part">
+          <path d="M100 135c0-90 120-90 120 0 0 40 8 62 14 75H86c6-13 14-35 14-75z" fill="#33211c"/>
+          <rect x="148" y="170" width="24" height="34" rx="10" fill="#d99a73"/>
+          <ellipse cx="160" cy="132" rx="48" ry="54" fill="#eab08a"/>
+          <path d="M110 125c2-68 98-68 100 0-35-5-60-18-68-32-6 16-17 27-32 32z" fill="#33211c"/>
+          <g id="eyes" fill="#22160a"><circle cx="142" cy="132" r="5"/><circle cx="178" cy="132" r="5"/></g>
+          <ellipse id="mouth" cx="160" cy="160" rx="12" ry="3.5" fill="#8c3b3b"/>
+        </g>
+        <path d="M112 212q48-22 96 0l-6 96h-84z" fill="#7c6cf0"/>
+        <g id="armL" class="part"><path d="M112 232L86 310" stroke="#6a5ad8" stroke-width="26" stroke-linecap="round"/><circle cx="83" cy="320" r="15" fill="#eab08a"/></g>
+        <g id="armR" class="part"><path d="M208 232l26 78" stroke="#6a5ad8" stroke-width="26" stroke-linecap="round"/><circle cx="237" cy="320" r="15" fill="#eab08a"/></g>
+      </g>
+    </svg>
+  </div>
+  <p id="bubble" aria-live="polite">Press the button and I'll introduce myself.</p>
+  <div>
+    <button id="play">▶ Meet me</button>
+    <a class="btn ghost" href="#projects">Skip to projects ↓</a>
+  </div>
+</section>
+
+<section id="projects">
+  <h2>My Projects</h2>
+  <p id="status">Loading doors…</p>
+  <div id="doors"></div>
+</section>
+
+<dialog id="win">
+  <header>
+    <button id="back" class="ghost">← Back</button>
+    <strong id="path"></strong>
+    <a id="gh" class="btn ghost" target="_blank" rel="noopener">GitHub ↗</a>
+    <button id="close" class="ghost" aria-label="Close">✕</button>
+  </header>
+  <div id="files"></div>
+</dialog>
+
+<script>
+// ===== EDIT THIS PART =====
+const USER = "aqsasaindad-byte";
+const NAME = "Aqsa";
+const LINES = [                       // [what you say, gesture: wave | open | point]
+  ["Hello! I'm Aqsa. Welcome to my profile.", "wave"],
+  ["Here you can explore the things I've been building.", "open"],
+  ["Scroll down and open any door to see the project inside.", "point"]
+];
+const HIDE = [USER, USER + ".github.io"];   // repos that should not get a door
+// ==========================
+
+const $ = id => document.getElementById(id);
+$("myName").textContent = NAME;
+
+/* ---- intro: uses your own intro.mp4 if you add one, else the cartoon ---- */
+const video = document.createElement("video");
+video.playsInline = true; video.preload = "metadata"; video.src = "intro.mp4";
+let hasVideo = false;
+video.onloadedmetadata = () => { hasVideo = true; $("stage").replaceChildren(video); $("bubble").hidden = true; };
+
+let run = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function say(text) {
+  const minimum = wait(1200 + text.length * 55);
+  if (!("speechSynthesis" in window)) return minimum;
+  const spoken = new Promise(done => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.onend = u.onerror = done;
+    speechSynthesis.speak(u);
+  });
+  return Promise.race([Promise.all([spoken, minimum]), wait(9000)]);
+}
+$("play").onclick = async () => {
+  if (hasVideo) { video.currentTime = 0; video.play(); return; }
+  const me = ++run, a = $("avatar");
+  window.speechSynthesis?.cancel();
+  for (const [text, gesture] of LINES) {
+    if (me !== run) return;
+    $("bubble").textContent = text;
+    a.setAttribute("class", gesture + " talking");
+    await say(text);
+  }
+  if (me === run) a.setAttribute("class", "");
+};
+
+/* ---- GitHub data ---- */
+const API = "https://api.github.com";
+async function getJSON(url) {
+  try { const c = sessionStorage.getItem(url); if (c) return JSON.parse(c); } catch {}
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status === 403 || r.status === 429
+    ? "GitHub's hourly visitor limit was reached. Please try again later."
+    : r.status === 404 ? "Nothing here yet." : "GitHub error " + r.status);
+  const data = await r.json();
+  try { sessionStorage.setItem(url, JSON.stringify(data)); } catch {}
+  return data;
+}
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+
+/* ---- doors ---- */
+const colors = ["#7c6cf0", "#2fb39a", "#e8697d", "#4a90e2", "#c98a2b", "#a45fc4"];
+async function loadDoors() {
+  try {
+    const repos = (await getJSON(`${API}/users/${USER}/repos?per_page=100&sort=updated`))
+      .filter(r => !r.fork && !HIDE.includes(r.name));
+    $("status").textContent = repos.length ? "Click a door to open it." : "No public projects yet.";
+    repos.forEach((repo, i) => {
+      const door = el("span", { className: "door" }, el("b", { textContent: repo.name }), el("small", { textContent: repo.language || "" }));
+      door.style.setProperty("--c", colors[i % colors.length]);
+      const frame = el("button", { className: "frame", title: repo.description || repo.name }, el("span", { className: "room" }), door);
+      frame.onclick = async () => {
+        frame.classList.add("opened");
+        await wait(800);
+        openRepo(repo, frame);
+      };
+      $("doors").append(frame);
+    });
+  } catch (e) {
+    $("status").replaceChildren(e.message + " ", el("a", { className: "btn", href: `https://github.com/${USER}?tab=repositories`, textContent: "View on GitHub" }));
+  }
+}
+
+/* ---- inside a door ---- */
+let repo, path = [], opener, view = 0;
+const enc = p => p.split("/").map(encodeURIComponent).join("/");
+function openRepo(r, frame) { repo = r; opener = frame; path = []; $("win").showModal(); show(); }
+
+async function show(file) {
+  const me = ++view, box = $("files");
+  $("path").textContent = [repo.name, ...path, ...(file ? [file.name] : [])].join(" / ");
+  $("gh").href = file ? file.html_url : repo.html_url;
+  $("back").hidden = !file && !path.length;
+  box.replaceChildren("Loading…");
+  try {
+    let content;
+    if (file) {
+      if (/\.(png|jpe?g|gif|webp|svg)$/i.test(file.name)) content = [el("img", { src: file.download_url, alt: file.name })];
+      else if (file.size > 200000 || /\.(pdf|zip|exe|mp4|mp3|docx?|xlsx?|pptx?|jar|class|pyc|pkl|h5)$/i.test(file.name))
+        content = [el("p", { textContent: "This file can't be previewed. Use the GitHub button above." })];
+      else content = [el("pre", { textContent: await (await fetch(file.download_url)).text() })];
+    } else {
+      const items = await getJSON(`${API}/repos/${USER}/${repo.name}/contents/${enc(path.join("/"))}`);
+      items.sort((a, b) => (a.type !== "dir") - (b.type !== "dir") || a.name.localeCompare(b.name));
+      content = items.map(it => el("button", {
+        className: "row",
+        textContent: (it.type === "dir" ? "📁 " : "📄 ") + it.name,
+        onclick: () => {
+          if (it.type === "dir") { path.push(it.name); show(); }
+          else show(it);
+        }
+      }));
+      if (!path.length && repo.description) content.unshift(el("p", { textContent: repo.description, style: "margin-bottom:12px" }));
+    }
+    if (me === view) { current = file; box.replaceChildren(...content); box.scrollTop = 0; }
+  } catch (e) {
+    if (me === view) box.replaceChildren(e.message);
+  }
+}
+let current;
+$("back").onclick = () => { if (current) current = null; else path.pop(); show(); };
+$("close").onclick = () => $("win").close();
+$("win").onclose = () => opener?.classList.remove("opened");
+
+loadDoors();
+</script>
+</body>
+</html>
