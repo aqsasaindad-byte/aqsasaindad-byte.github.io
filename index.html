@@ -17,29 +17,10 @@ button,.btn{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:11p
 #stage video{width:100%;height:100%;object-fit:contain;border-radius:24px}
 #stage svg{width:100%;height:100%}
 #bubble{min-height:56px;max-width:460px;background:#23213a;border-radius:16px;padding:14px 20px;margin-bottom:10px}
-/* character animation */
-.part{transform-box:view-box;transition:transform .5s ease}
-#body{animation:breathe 3s ease-in-out infinite}
-#armL{transform-origin:112px 232px}
-#armR{transform-origin:208px 232px}
-#head{transform-origin:160px 190px}
-.wave #armR{animation:wave .7s ease-in-out infinite alternate}
-.wave #head{transform:rotate(6deg)}
-.open #armL{transform:rotate(55deg)}
-.open #armR{transform:rotate(-55deg)}
-.open #body{animation:sway 1.6s ease-in-out infinite}
-.point #armR{animation:point .9s ease-in-out infinite alternate}
-.point #head{animation:nod .9s ease-in-out infinite alternate}
-#eyes{transform-origin:160px 130px;animation:blink 4s infinite}
-.talking #mouth{animation:talk .28s ease-in-out infinite alternate}
-#mouth{transform-origin:160px 160px}
-@keyframes breathe{50%{transform:translateY(-5px)}}
-@keyframes sway{25%{transform:rotate(2deg)}75%{transform:rotate(-2deg)}}
-@keyframes wave{from{transform:rotate(-100deg)}to{transform:rotate(-132deg)}}
-@keyframes point{from{transform:rotate(20deg)}to{transform:rotate(5deg) translateY(10px)}}
-@keyframes nod{to{transform:translateY(5px)}}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-@keyframes talk{to{transform:scaleY(2.6)}}
+/* intro photo */
+#stage img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:24px;animation:appear 1s ease}
+#stage img.talking{box-shadow:0 0 0 4px #ffb454,0 0 40px #ffb45466}
+@keyframes appear{from{opacity:0;transform:translateY(24px)}}
 /* doors */
 #doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:32px 24px;width:min(900px,100%);margin-top:32px}
 .frame{background:none;border:0;border-radius:0;padding:0;margin:0;color:inherit;height:260px;position:relative;perspective:800px}
@@ -70,23 +51,7 @@ pre{font-size:13px;white-space:pre;overflow:auto}
 <section id="intro">
   <h1>Hi, I'm <span id="myName"></span></h1>
   <div id="stage">
-    <svg id="avatar" viewBox="0 0 320 400" role="img" aria-label="Animated character introducing the profile">
-      <ellipse cx="160" cy="388" rx="95" ry="9" fill="#0006"/>
-      <g id="body" class="part">
-        <path d="M130 300L124 385h26l10-70 10 70h26l-6-85z" fill="#2f3b69"/>
-        <g id="head" class="part">
-          <path d="M100 135c0-90 120-90 120 0 0 40 8 62 14 75H86c6-13 14-35 14-75z" fill="#33211c"/>
-          <rect x="148" y="170" width="24" height="34" rx="10" fill="#d99a73"/>
-          <ellipse cx="160" cy="132" rx="48" ry="54" fill="#eab08a"/>
-          <path d="M110 125c2-68 98-68 100 0-35-5-60-18-68-32-6 16-17 27-32 32z" fill="#33211c"/>
-          <g id="eyes" fill="#22160a"><circle cx="142" cy="132" r="5"/><circle cx="178" cy="132" r="5"/></g>
-          <ellipse id="mouth" cx="160" cy="160" rx="12" ry="3.5" fill="#8c3b3b"/>
-        </g>
-        <path d="M112 212q48-22 96 0l-6 96h-84z" fill="#7c6cf0"/>
-        <g id="armL" class="part"><path d="M112 232L86 310" stroke="#6a5ad8" stroke-width="26" stroke-linecap="round"/><circle cx="83" cy="320" r="15" fill="#eab08a"/></g>
-        <g id="armR" class="part"><path d="M208 232l26 78" stroke="#6a5ad8" stroke-width="26" stroke-linecap="round"/><circle cx="237" cy="320" r="15" fill="#eab08a"/></g>
-      </g>
-    </svg>
+    <img id="avatar" src="full-photo.jpg" alt="Aqsa">
   </div>
   <p id="bubble" aria-live="polite">Press the button and I'll introduce myself.</p>
   <div>
@@ -115,10 +80,10 @@ pre{font-size:13px;white-space:pre;overflow:auto}
 // ===== EDIT THIS PART =====
 const USER = "aqsasaindad-byte";
 const NAME = "Aqsa";
-const LINES = [                       // [what you say, gesture: wave | open | point]
-  ["Hello! I'm Aqsa. Welcome to my profile.", "wave"],
-  ["Here you can explore the things I've been building.", "open"],
-  ["Scroll down and open any door to see the project inside.", "point"]
+const LINES = [
+  "Assalam-o-alaikum! I'm Aqsa. Welcome to my profile.",
+  "Each door below holds one of my projects.",
+  "Open any door and take a look."
 ];
 const HIDE = [USER, USER + ".github.io"];   // repos that should not get a door
 // ==========================
@@ -144,17 +109,30 @@ function say(text) {
   });
   return Promise.race([Promise.all([spoken, minimum]), wait(9000)]);
 }
+const voice = new Audio("voice.mp3");
+let hasVoice = false;
+voice.onloadedmetadata = () => { hasVoice = true; };
 $("play").onclick = async () => {
   if (hasVideo) { video.currentTime = 0; video.play(); return; }
   const me = ++run, a = $("avatar");
   window.speechSynthesis?.cancel();
-  for (const [text, gesture] of LINES) {
+  a.classList.add("talking");
+  if (hasVoice) {
+    voice.onended = () => a.classList.remove("talking");
+    voice.ontimeupdate = () => {
+      const total = LINES.join("").length, at = voice.currentTime / voice.duration * total;
+      let sum = 0;
+      $("bubble").textContent = LINES.find(l => (sum += l.length) >= at) || LINES.at(-1);
+    };
+    voice.currentTime = 0; voice.play();
+    return;
+  }
+  for (const text of LINES) {
     if (me !== run) return;
     $("bubble").textContent = text;
-    a.setAttribute("class", gesture + " talking");
     await say(text);
   }
-  if (me === run) a.setAttribute("class", "");
+  if (me === run) a.classList.remove("talking");
 };
 
 /* ---- GitHub data ---- */
